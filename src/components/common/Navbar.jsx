@@ -106,9 +106,7 @@ export default function Navbar() {
             </button>
           </div>
 
-         <Link to="/intranet/login" className="bg-[#954500] text-white font-heading text-base font-semibold px-6 py-2.5 rounded shadow-sm hover:shadow-md transition-shadow hover:bg-[#803a00]">
-  {t.navbar.accesoIntranet}
-</Link>
+         <a href="https://AlonsoUSAT.github.io/intranet-procesadora-peru" target="_blank" rel="noopener noreferrer" className="bg-[#954500] text-white font-heading text-base font-semibold px-6 py-2.5 rounded shadow-sm hover:shadow-md transition-shadow hover:bg-[#803a00]"></a>
         </div>
 
         {/* Mobile Menu */}
@@ -141,9 +139,7 @@ export default function Navbar() {
                 <button aria-label="English Language" onClick={() => changeLanguage('en')} className={`text-2xl p-3 min-h-[48px] min-w-[48px] flex items-center justify-center ${language === 'en' ? 'opacity-100' : 'opacity-50'}`}>🇺🇸</button>
               </div>
 
-             <Link to="/intranet/login" onClick={() => setIsOpen(false)} className="bg-[#954500] text-white font-heading text-lg font-semibold px-6 py-4 mt-4 rounded shadow-sm text-center">
-  {t.navbar.accesoIntranet}
-</Link>
+              <a href="https://AlonsoUSAT.github.io/intranet-procesadora-peru" target="_blank" rel="noopener noreferrer" className="bg-[#954500] text-white font-heading text-base font-semibold px-6 py-2.5 rounded shadow-sm hover:shadow-md transition-shadow hover:bg-[#803a00] text-center mt-4">Intranet</a>
 
             </motion.div>
           )}
