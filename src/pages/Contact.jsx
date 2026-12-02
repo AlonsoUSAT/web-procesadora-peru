@@ -1,12 +1,16 @@
 import { useEffect, useState, useRef } from 'react';
-import ReCAPTCHA from 'react-google-recaptcha';import { useLocation } from 'react-router-dom';
+import ReCAPTCHA from 'react-google-recaptcha';
+import { useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { useLanguage } from '../context/LanguageContext';
-import emailjs from '@emailjs/browser';
+import { enviarAvisoInterno, enviarConfirmacion } from '../services/email';
+
+// Clave pública (de sitio) de reCAPTCHA v2, registrada para web-procesadora-peru.vercel.app y localhost.
+const RECAPTCHA_SITE_KEY = '6Lfgcj0uAAAAAC8JeM2wNFn0137rapbVpMniL9x8';
 
 const InputField = ({ label, register, name, placeholder, error, type = "text", className = "" }) => (
   <div className={`flex flex-col gap-1.5 ${className}`}>
@@ -123,48 +127,37 @@ const onSubmit = async (data) => {
         ? (data.otroTipoEmpresa || 'Otro (sin especificar)')
         : data.tipoEmpresa;
 
-      // 1. Correo para la EMPRESA - con todos los datos de la cotización
-      await emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        {
-          nombres: data.nombres,
-          apellidos: data.apellidos,
-          titulo: data.titulo || 'No especificado',
-          empresa: data.empresa,
-          website: data.website || 'No especificado',
-          pais: data.pais,
-          identificacion: data.identificacion || 'No especificado',
-          correo: data.email,
-          telefono: `${data.prefijo} ${data.telefono}`,
-          whatsapp: data.whatsapp || 'No especificado',
-          tipoEmpresa: tipoEmpresaTexto,
-          importadoAntes: data.importadoAntes || 'No especificado',
-          fechaImportacion: data.fechaImportacion || 'No aplica',
-          productosInteres: productosTexto,
-          presentacion: presentacionTexto,
-          volumen: data.volumen || 'No especificado',
-          unidadVolumen: data.unidadVolumen,
-          puerto: data.puerto || 'No especificado',
-          incoterm: data.incoterm || 'No especificado',
-          certificaciones: certificacionesTexto,
-          mensaje: data.mensaje || 'Sin mensaje adicional',
-        },
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-      );
+      // 1. Aviso interno para la EMPRESA - con todos los datos de la cotización
+      const nombreCompleto = `${data.nombres} ${data.apellidos}`;
+      await enviarAvisoInterno({
+        asunto: `Solicitud de cotización - ${data.empresa} (${data.pais})`,
+        titulo: `Nueva solicitud de cotización - ${data.empresa}`,
+        correo: data.email,
+        campos: [
+          ['Nombre', nombreCompleto],
+          ['Cargo', data.titulo],
+          ['Empresa', data.empresa],
+          ['Sitio web', data.website],
+          ['País', data.pais],
+          ['Identificación', data.identificacion],
+          ['Correo', data.email],
+          ['Teléfono', `${data.prefijo} ${data.telefono}`],
+          ['WhatsApp', data.whatsapp],
+          ['Tipo de empresa', tipoEmpresaTexto],
+          ['¿Ha importado antes?', data.importadoAntes],
+          ['Fecha de importación', data.fechaImportacion],
+          ['Productos de interés', productosTexto],
+          ['Presentación', presentacionTexto],
+          ['Volumen', data.volumen ? `${data.volumen} ${data.unidadVolumen || ''}` : ''],
+          ['Puerto de destino', data.puerto],
+          ['Incoterm', data.incoterm],
+          ['Certificaciones', certificacionesTexto],
+          ['Mensaje', data.mensaje || 'Sin mensaje adicional'],
+        ],
+      });
 
       // 2. Correo de CONFIRMACIÓN para el cliente
-      await emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        'template_38hq7n2',
-        {
-          nombre: `${data.nombres} ${data.apellidos}`,
-          correo: data.email,
-          name: `${data.nombres} ${data.apellidos}`,
-          email: data.email,
-        },
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-      );
+      await enviarConfirmacion({ nombre: nombreCompleto, correo: data.email });
 
       toast.success(t.contacto.toastSuccess);
       reset();
@@ -448,7 +441,7 @@ const onSubmit = async (data) => {
             <div>
               <ReCAPTCHA
                 ref={recaptchaRef}
-                sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+                sitekey={RECAPTCHA_SITE_KEY}
                 onChange={(token) => setCaptchaToken(token)}
                 onExpired={() => setCaptchaToken(null)}
               />

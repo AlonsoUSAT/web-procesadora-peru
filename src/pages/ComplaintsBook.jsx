@@ -1,10 +1,17 @@
-import emailjs from '@emailjs/browser';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { useLanguage } from '../context/LanguageContext';
+import { enviarAvisoInterno, enviarConfirmacion } from '../services/email';
+
+// Código de reclamo correlativo por fecha y hora, p. ej. LR-20261202-143015
+const generarCodigoReclamo = () => {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `LR-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+};
 
 export default function ComplaintsBook() {
   const { t, language } = useLanguage();
@@ -49,52 +56,47 @@ export default function ComplaintsBook() {
   };
 
 const onSubmit = async (data) => {
-//   try {
-//     // Aplicar sanitización antes del envío (SEC-003)
-//     data.detalle = sanitizeInput(data.detalle);
-//     data.pedido = sanitizeInput(data.pedido);
+    try {
+      // Aplicar sanitización antes del envío (SEC-003)
+      data.detalle = sanitizeInput(data.detalle);
+      data.pedido = sanitizeInput(data.pedido);
+      data.descripcionBien = sanitizeInput(data.descripcionBien);
+      data.direccion = sanitizeInput(data.direccion);
 
-//     // 1. Correo para TI (Empresa) - con TODOS los datos del formulario
-//     await emailjs.send(
-//       import.meta.env.VITE_EMAILJS_SERVICE_ID,
-//       import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-//       {
-//         tipoDoc: data.tipoDoc,
-//         numero: data.numero,
-//         nombre: data.nombre,
-//         telefono: data.telefono,
-//         correo: data.correo,
-//         direccion: data.direccion,
-//         tipoBien: data.tipoBien,
-//         descripcionBien: data.descripcionBien,
-//         monto: data.monto,
-//         tipoReclamacion: data.tipoReclamacion,
-//         detalle: data.detalle,
-//         pedido: data.pedido,
-//       },
-//       import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-//     );
+      const codigo = generarCodigoReclamo();
 
-//     // 2. Correo para el CLIENTE (Confirmación)
-//     await emailjs.send(
-//       import.meta.env.VITE_EMAILJS_SERVICE_ID,
-//       'template_38hq7n2',
-//       {
-//         nombre: data.nombre,
-//         correo: data.correo,
-//         name: data.nombre,
-//         email: data.correo,
-//       },
-//       import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-//     );
+      // 1. Aviso interno para la empresa, con todos los datos del formulario
+      await enviarAvisoInterno({
+        asunto: `${data.tipoReclamacion} ${codigo} - Libro de Reclamaciones - ${data.nombre}`,
+        titulo: `Libro de Reclamaciones - ${data.tipoReclamacion} ${codigo}`,
+        correo: data.correo,
+        campos: [
+          ['N.º de reclamo', codigo],
+          ['Fecha', new Date().toLocaleString('es-PE')],
+          ['Tipo', data.tipoReclamacion],
+          ['Consumidor', data.nombre],
+          ['Documento', `${data.tipoDoc} ${data.numero}`],
+          ['Teléfono', data.telefono],
+          ['Correo', data.correo],
+          ['Dirección', data.direccion],
+          ['Bien contratado', data.tipoBien],
+          ['Descripción del bien', data.descripcionBien],
+          ['Monto reclamado', data.monto],
+          ['Detalle', data.detalle],
+          ['Pedido del consumidor', data.pedido],
+        ],
+      });
 
-//     toast.success('¡Enviado con éxito!');
-//     reset();
-//   } catch (error) {
-//     console.error(error);
-//     toast.error('Error al enviar.');
-//   }
-};
+      // 2. Confirmación para el cliente
+      await enviarConfirmacion({ nombre: data.nombre, correo: data.correo });
+
+      toast.success(`${t.libroReclamaciones.toastSuccess} (N.º ${codigo})`);
+      reset();
+    } catch (error) {
+      console.error(error);
+      toast.error(t.libroReclamaciones.toastError);
+    }
+  };
 
   // La fecha se formatea según el idioma actual
   const today = new Date().toLocaleDateString(language === 'es' ? 'es-PE' : 'en-US', { day: '2-digit', month: 'short', year: 'numeric' });
