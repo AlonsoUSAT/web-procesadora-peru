@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import libroImg from '../../assets/libroreclamaciones.webp';
 
 export default function Footer() {
   const { t } = useLanguage();
@@ -42,7 +43,7 @@ export default function Footer() {
 
           <Link to="/libro-reclamaciones" className="flex items-center gap-3 hover:opacity-80 transition-opacity" onClick={scrollToTop}>
             <img
-              src="/src/assets/libroreclamaciones.webp"
+              src={libroImg}
               alt={t.footer.libro3}
               className="w-[60px] h-auto"
             />
