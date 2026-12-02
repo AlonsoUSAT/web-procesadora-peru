@@ -6,7 +6,8 @@ const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 // El plan gratuito de EmailJS permite solo 2 plantillas, así que se comparten:
 // - Aviso interno: una sola plantilla para Contacto y Libro de Reclamaciones.
 //   Usa {{asunto}}, {{titulo}}, {{contenido}} y {{correo}} (Reply-To).
-// - Confirmación: correo que recibe el cliente con {{nombre}} y {{correo}}.
+// - Confirmación: correo que recibe el cliente. Usa {{asunto}}, {{nombre}}, {{mensaje}}
+//   y {{correo}}, para que cada formulario mande su propio texto.
 const TEMPLATE_AVISO_INTERNO = 'template_x86i8im';
 const TEMPLATE_CONFIRMACION = 'template_38hq7n2';
 
@@ -26,11 +27,11 @@ export function enviarAvisoInterno({ asunto, titulo, campos, correo }) {
   );
 }
 
-export function enviarConfirmacion({ nombre, correo }) {
+export function enviarConfirmacion({ nombre, correo, asunto, mensaje }) {
   return emailjs.send(
     SERVICE_ID,
     TEMPLATE_CONFIRMACION,
-    { nombre, correo, name: nombre, email: correo },
+    { nombre, correo, asunto, mensaje, name: nombre, email: correo },
     PUBLIC_KEY
   );
 }

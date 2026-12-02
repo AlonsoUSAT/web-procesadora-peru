@@ -130,8 +130,8 @@ const onSubmit = async (data) => {
       // 1. Aviso interno para la EMPRESA - con todos los datos de la cotización
       const nombreCompleto = `${data.nombres} ${data.apellidos}`;
       await enviarAvisoInterno({
-        asunto: `Solicitud de cotización - ${data.empresa} (${data.pais})`,
-        titulo: `Nueva solicitud de cotización - ${data.empresa}`,
+        asunto: `Contacto - Solicitud de cotización - ${data.empresa} (${data.pais})`,
+        titulo: `Contacto - Nueva solicitud de cotización - ${data.empresa}`,
         correo: data.email,
         campos: [
           ['Nombre', nombreCompleto],
@@ -157,7 +157,12 @@ const onSubmit = async (data) => {
       });
 
       // 2. Correo de CONFIRMACIÓN para el cliente
-      await enviarConfirmacion({ nombre: nombreCompleto, correo: data.email });
+      await enviarConfirmacion({
+        nombre: nombreCompleto,
+        correo: data.email,
+        asunto: 'Hemos recibido tu solicitud de cotización - Procesadora Perú',
+        mensaje: 'Hemos recibido tu solicitud de cotización a través de nuestro formulario de contacto. Nuestro equipo comercial se pondrá en contacto contigo a la brevedad.',
+      });
 
       toast.success(t.contacto.toastSuccess);
       reset();

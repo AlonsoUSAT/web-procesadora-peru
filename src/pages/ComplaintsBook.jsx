@@ -88,7 +88,12 @@ const onSubmit = async (data) => {
       });
 
       // 2. Confirmación para el cliente
-      await enviarConfirmacion({ nombre: data.nombre, correo: data.correo });
+      await enviarConfirmacion({
+        nombre: data.nombre,
+        correo: data.correo,
+        asunto: `Confirmación de recepción - Libro de Reclamaciones (N.º ${codigo})`,
+        mensaje: `Hemos recibido tu ${data.tipoReclamacion.toLowerCase()} N.º ${codigo} a través de nuestro Libro de Reclamaciones (Línea Ética) y nos pondremos en contacto contigo a la brevedad.`,
+      });
 
       toast.success(`${t.libroReclamaciones.toastSuccess} (N.º ${codigo})`);
       reset();
