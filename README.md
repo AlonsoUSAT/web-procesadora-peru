@@ -1,6 +1,6 @@
 # Sitio Web Corporativo — Procesadora Perú S.A.C.
 
-> **Demo en vivo:** [procesadora-peru.vercel.app](https://procesadora-peru.vercel.app) *(próximamente)*
+> **Demo en vivo:** [procesadora-peru.vercel.app](https://web-procesadora-peru.vercel.app/) *(próximamente)*
 
 Sitio web corporativo de Procesadora Perú S.A.C., empresa agroindustrial peruana. Desarrollado con React 19 + Vite + Tailwind CSS.
 
