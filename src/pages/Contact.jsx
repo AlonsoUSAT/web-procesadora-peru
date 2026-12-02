@@ -50,7 +50,7 @@ export default function Contact() {
     whatsapp: z.string().optional(),
     tipoEmpresa: z.string().min(1, t.contacto.valReq),
     otroTipoEmpresa: z.string().optional(),
-    importadoAntes: z.enum(['Si', 'No']).optional(),
+    importadoAntes: z.enum(['Si', 'No']).nullish(),
     fechaImportacion: z.string().optional(),
     productosInteres: z.array(z.string()).min(1, t.contacto.valProd),
     presentacion: z.array(z.string()).min(1, t.contacto.valPres),
